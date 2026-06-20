@@ -1,0 +1,45 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Resource {
+  id          String   @id @default(uuid())
+  name        String
+  type        String   // CPU_NODE, MEMORY_NODE, GPU_NODE
+  status      String   // AVAILABLE, BUSY, MAINTENANCE, OFFLINE
+  capacity    Float    // Maximum resource capacity (e.g. 100.0)
+  utilization Float    // Current usage percentage (0.0 to 100.0)
+  tasks       Task[]   // One-to-many relationship: tasks running on this resource
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Task {
+  id                  String     @id @default(uuid())
+  title               String
+  priority            String     // LOW, MEDIUM, HIGH, CRITICAL
+  status              String     // PENDING, ASSIGNED, RUNNING, COMPLETED, FAILED
+  resourceRequirement Float      // Capacity units needed to run (e.g. 25.0)
+  duration            Int        // Duration of execution in seconds
+  resourceId          String?    // Foreign key (nullable if pending)
+  resource            Resource?  @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+  assignedAt          DateTime?
+  completedAt         DateTime?
+  createdAt           DateTime   @default(now())
+  updatedAt           DateTime   @updatedAt
+}
+
+model OptimizationRun {
+  id                   String   @id @default(uuid())
+  algorithmUsed        String   // GREEDY_BIN_PACKING, ROUND_ROBIN, MANUAL
+  tasksAllocatedCount  Int
+  avgUtilizationBefore Float
+  avgUtilizationAfter  Float
+  runTimeMs            Int      // Speed of scheduling execution
+  createdAt            DateTime @default(now())
+}

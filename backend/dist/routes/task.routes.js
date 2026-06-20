@@ -1,0 +1,11 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const express_1 = require("express");
+const task_controller_1 = require("../controllers/task.controller");
+const router = (0, express_1.Router)();
+router.get('/', task_controller_1.getTasks);
+router.post('/', task_controller_1.createTask);
+router.post('/assign', task_controller_1.manualAssignTask);
+router.post('/optimize', task_controller_1.triggerOptimization);
+router.get('/logs', task_controller_1.getOptimizationLogs);
+exports.default = router;
